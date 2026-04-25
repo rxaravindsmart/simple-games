@@ -2,7 +2,7 @@ import React from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Gamepad2, Grid3X3, Castle, ArrowRight } from 'lucide-react';
 import { useSelector } from 'react-redux';
-import { RootState } from '../store';
+import type { RootState } from '../store';
 
 const Dashboard: React.FC = () => {
   const navigate = useNavigate();

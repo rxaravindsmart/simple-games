@@ -2,7 +2,7 @@ import React, { useState, useEffect, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useDispatch, useSelector } from 'react-redux';
 import { ArrowLeft, RefreshCw, CheckCircle } from 'lucide-react';
-import { RootState } from '../../store';
+import type { RootState } from '../../store';
 import { incrementSudokuWins } from '../../store/slices/gameSlice';
 
 // @ts-ignore

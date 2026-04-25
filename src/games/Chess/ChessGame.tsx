@@ -4,7 +4,7 @@ import { useDispatch, useSelector } from 'react-redux';
 import { ArrowLeft, RotateCcw } from 'lucide-react';
 import { Chess } from 'chess.js';
 import { Chessboard } from 'react-chessboard';
-import { RootState } from '../../store';
+import type { RootState } from '../../store';
 import { incrementChessWins } from '../../store/slices/gameSlice';
 
 const ChessGame: React.FC = () => {
@@ -27,7 +27,7 @@ const ChessGame: React.FC = () => {
 
   function makeRandomMove() {
     const possibleMoves = game.moves();
-    if (game.game_over() || game.in_draw() || possibleMoves.length === 0) {
+    if (game.isGameOver() || game.isDraw() || possibleMoves.length === 0) {
       checkEndGame();
       return;
     }
@@ -38,12 +38,13 @@ const ChessGame: React.FC = () => {
   }
 
   function checkEndGame() {
-    if (game.in_checkmate()) {
+    if (game.isCheckmate()) {
         if (game.turn() === 'b') dispatch(incrementChessWins());
     }
   }
 
-  function onDrop(sourceSquare: string, targetSquare: string) {
+  function onDrop({ sourceSquare, targetSquare }: { sourceSquare: string | null, targetSquare: string | null }) {
+    if (!sourceSquare || !targetSquare) return false;
     try {
       const move = game.move({
         from: sourceSquare,
@@ -60,7 +61,7 @@ const ChessGame: React.FC = () => {
       checkEndGame();
 
       // Bot move timeout
-      if (!game.game_over()) {
+      if (!game.isGameOver()) {
         setTimeout(makeRandomMove, 300);
       }
       return true;
@@ -75,13 +76,13 @@ const ChessGame: React.FC = () => {
 
 
   let gameStatus = 'Your Turn - White';
-  if (game.in_checkmate()) {
+  if (game.isCheckmate()) {
       gameStatus = `Checkmate! ${game.turn() === 'b' ? 'You Win!' : 'You Lose!'}`;
-  } else if (game.in_draw()) {
+  } else if (game.isDraw()) {
       gameStatus = 'Draw!';
   } else if (game.turn() === 'b') {
       gameStatus = 'Bot Thinking...';
-  } else if (game.in_check()){
+  } else if (game.inCheck()){
       gameStatus = 'Check!';
   }
 
@@ -97,7 +98,7 @@ const ChessGame: React.FC = () => {
       </div>
       
       <div className="glass-panel animate-fade-in" style={{ padding: '2rem', display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
-        <h2 style={{ marginBottom: '1rem', color: game.in_checkmate() || game.in_check() ? 'var(--danger)' : 'var(--text-main)' }}>
+        <h2 style={{ marginBottom: '1rem', color: game.isCheckmate() || game.inCheck() ? 'var(--danger)' : 'var(--text-main)' }}>
             {gameStatus}
         </h2>
         
@@ -105,21 +106,23 @@ const ChessGame: React.FC = () => {
             boxShadow: '0 8px 24px rgba(0,0,0,0.1)', 
             borderRadius: '4px', 
             overflow: 'hidden',
-            pointerEvents: game.turn() === 'b' || game.game_over() ? 'none' : 'auto',
+            pointerEvents: game.turn() === 'b' || game.isGameOver() ? 'none' : 'auto',
             marginBottom: '1rem'
         }}>
-            <Chessboard 
-                id="BasicBoard" 
-                position={game.fen()} 
-                onPieceDrop={onDrop} 
-                customDarkSquareStyle={{ backgroundColor: '#667eea' }}
-                customLightSquareStyle={{ backgroundColor: '#f0f4ff' }}
-                boardWidth={boardWidth} 
-                animationDuration={200}
-            />
+            <div style={{ width: boardWidth }}>
+                <Chessboard 
+                    options={{
+                        position: game.fen(),
+                        onPieceDrop: onDrop,
+                        darkSquareStyle: { backgroundColor: '#667eea' },
+                        lightSquareStyle: { backgroundColor: '#f0f4ff' },
+                        animationDurationInMs: 200
+                    }}
+                />
+            </div>
         </div>
 
-        {game.game_over() && (
+        {game.isGameOver() && (
             <button className="btn-primary" onClick={resetGame} style={{ display: 'flex', alignItems: 'center', gap: '8px', animation: 'fadeIn 0.3s' }}>
                 <RotateCcw size={18} /> Play Again
             </button>

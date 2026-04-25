@@ -2,7 +2,7 @@ import React, { useState, useEffect, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useDispatch, useSelector } from 'react-redux';
 import { ArrowLeft, RotateCcw } from 'lucide-react';
-import { RootState } from '../../store';
+import type { RootState } from '../../store';
 import { setSnakeHighScore } from '../../store/slices/gameSlice';
 
 const GRID_SIZE = 20;
@@ -24,7 +24,7 @@ const SnakeGame: React.FC = () => {
 
   // Generate random food position not on snake
   const generateFood = useCallback((currentSnake: {x: number, y: number}[]) => {
-    let newFood;
+    let newFood: {x: number, y: number};
     while (true) {
       newFood = {
         x: Math.floor(Math.random() * GRID_SIZE),
